@@ -1,0 +1,8 @@
+[Unit]
+Description=Home Assistant Herzschlag (Freeze-Diagnose)
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=pi
+ExecStart=/home/pi/heartbeat.sh

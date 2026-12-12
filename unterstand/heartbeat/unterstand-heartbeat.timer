@@ -1,0 +1,10 @@
+[Unit]
+Description=Herzschlag alle 5 Minuten
+
+[Timer]
+OnBootSec=45
+OnUnitActiveSec=300
+AccuracySec=30
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,13 @@
+[Unit]
+Description=Schlauer Watchdog-Petter (nur bei lebendem System)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+EnvironmentFile=-/etc/default/unterstand-wdt
+ExecStart=/usr/bin/python3 /usr/local/sbin/unterstand-wdt.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
