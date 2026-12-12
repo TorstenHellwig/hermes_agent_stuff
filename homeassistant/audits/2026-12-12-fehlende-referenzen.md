@@ -98,17 +98,16 @@ bestanden). Verbleibende Fundstellen:
 Controller-eigenen Tor-Relais sind defekt und wurden durch Shelly-Relais
 ersetzt; die UG-Sensoren sind zu EG-Sensoren geworden.
 
-Ein Einzelfund bleibt: **automation.lufter_ug_bad_ein** („Lüfter Gäste Bad
+Ein Einzelfund blieb: **automation.lufter_ug_bad_ein** („Lüfter Gäste Bad
 ein"), IF-Bedingung Spiegelheizung — im Trigger schon migriert, hier noch:
 
 ```yaml
 {{ states('sensor.eg_bad_temp_humidity')|float > states('sensor.temp_ug_schlafzimmer_humidity')|float + 2 }}
 ```
 
-Korrektur: `sensor.temp_ug_schlafzimmer_humidity` →
-`sensor.eg_schlafzimmer_temp_humidity` (analog zum Trigger, dort mit +10).
-Aktuelle Wirkung: toter Sensor liefert 0, Bedingung ist faktisch immer wahr,
-die Spiegelheizung folgt nur noch dem Licht.
+→ **Behoben** (Vierter Scan, per YAML-Edit): Bedingung nutzt jetzt
+`sensor.eg_schlafzimmer_temp_humidity`, verifiziert. Damit sind alle
+toten Sensor-/Schalter-Referenzen aus Automationen und Skripten raus.
 
 Offene Entscheidung (kein Fehler): `automation.tts_benachrichtigung`
 (deaktiviert) zeigt weiter auf `notify.mobile_app_eg_muehlenzimmer_panel` —
