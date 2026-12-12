@@ -1,0 +1,27 @@
+# UI-Automation aus Home Assistant 2026.12 (Export 2026-12-12).
+# Webhook-IDs durch Platzhalter ersetzt — nach Restore neuen Hook anlegen
+# (HA -> Einstellungen -> Systeme -> Webhooks) und auf dem Pi
+# /home/pi/heartbeat.sh aktualisieren.
+config:
+  id: '1733013524517'
+  alias: Vogelhaus Heizung auto  aus
+  description: ''
+  triggers:
+  - trigger: state
+    entity_id:
+    - sensor.vogeltv_temperatur
+  conditions:
+  - condition: or
+    conditions:
+    - condition: state
+      entity_id: sun.sun
+      state: above_horizon
+    - condition: numeric_state
+      entity_id: sensor.vogeltv_temperatur
+      above: 15.2
+  actions:
+  - type: turn_off
+    device_id: d39765959bfd7bf0921a85b39092deda
+    entity_id: ece40578160f77d4b0ab328ac623c583
+    domain: switch
+  mode: single

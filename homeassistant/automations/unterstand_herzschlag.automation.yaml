@@ -1,0 +1,20 @@
+# UI-Automation aus Home Assistant 2026.12 (Export 2026-12-12).
+# Webhook-IDs durch Platzhalter ersetzt — nach Restore neuen Hook anlegen
+# (HA -> Einstellungen -> Systeme -> Webhooks) und auf dem Pi
+# /home/pi/heartbeat.sh aktualisieren.
+config:
+  id: '1797075000001'
+  alias: Unterstand Herzschlag
+  description: Diagnose-Heartbeat Pi unterstand.home (IoT-VLAN), alle 5 min per Webhook. Nach der Freeze-Diagnose
+    wieder entfernbar.
+  triggers:
+  - platform: webhook
+    webhook_id: <WEBHOOK_ID_HERZSCHLAG>
+  conditions: []
+  actions:
+  - data:
+      name: Unterstand Herzschlag
+      message: boot={{ trigger.json.get('boot','?') }} uptime={{ trigger.json.get('up','?') }}s
+    action: logbook.log
+  mode: queued
+  max: 20

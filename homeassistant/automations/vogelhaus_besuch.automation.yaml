@@ -1,0 +1,33 @@
+# UI-Automation aus Home Assistant 2026.12 (Export 2026-12-12).
+# Webhook-IDs durch Platzhalter ersetzt — nach Restore neuen Hook anlegen
+# (HA -> Einstellungen -> Systeme -> Webhooks) und auf dem Pi
+# /home/pi/heartbeat.sh aktualisieren.
+config:
+  id: '1796940850908'
+  alias: Vogelhaus Besuch
+  description: ''
+  triggers:
+  - trigger: time_pattern
+    minutes: /1
+  conditions: []
+  actions:
+  - action: ai_task.generate_data
+    metadata: {}
+    data:
+      task_name: Vogel Anwesend
+      instructions: This is the inside of my birdhouse. Is there a bird inside?
+      attachments:
+      - media_content_id: media-source://camera/camera.camera1
+        media_content_type: image/jpeg
+        metadata:
+          title: Camera1
+          thumbnail: /api/camera_proxy/camera.camera1
+          media_class: video
+          children_media_class: null
+          navigateIds:
+          - {}
+          - media_content_type: app
+            media_content_id: media-source://camera
+      entity_id: ai_task.local_llm_server_ddalcu_qwen3_8_flash_next_mlx_serve_8bit_ai_task
+    response_variable: bird_detected
+  mode: single

@@ -1,0 +1,124 @@
+# UI-Automation aus Home Assistant 2026.12 (Export 2026-12-12).
+# Webhook-IDs durch Platzhalter ersetzt — nach Restore neuen Hook anlegen
+# (HA -> Einstellungen -> Systeme -> Webhooks) und auf dem Pi
+# /home/pi/heartbeat.sh aktualisieren.
+config:
+  id: muehlenkeller_taupunktlueftung
+  alias: Mühlenkeller Taupunktlüftung
+  triggers:
+  - entity_id:
+    - binary_sensor.muhlenkeller_dew_point_difference
+    from: 'on'
+    to: 'off'
+    id: dew_point_difference_safe
+    trigger: state
+  - entity_id:
+    - binary_sensor.muhlenkeller_dew_point_difference
+    from: 'off'
+    to: 'on'
+    id: dew_point_difference_unsafe
+    trigger: state
+  - event_type: timer.finished
+    event_data:
+      entity_id: timer.kellerluefter_lauft
+    id: fan_running_finished
+    trigger: event
+  - event_type: timer.finished
+    event_data:
+      entity_id: timer.kellerluftung_pausiert
+    id: fan_paused_finished
+    trigger: event
+  - entity_id:
+    - binary_sensor.kellerluftungszeitraum
+    from: 'off'
+    to: 'on'
+    id: run_timeframe_start
+    trigger: state
+  - entity_id:
+    - binary_sensor.kellerluftungszeitraum
+    from: 'on'
+    to: 'off'
+    id: run_timeframe_end
+    trigger: state
+  - entity_id:
+    - input_boolean.kellerluftung_automatisch
+    from: 'off'
+    to: 'on'
+    id: automate_fan_on
+    trigger: state
+  - entity_id:
+    - input_boolean.kellerluftung_automatisch
+    from: 'on'
+    to: 'off'
+    id: automate_fan_off
+    trigger: state
+  conditions:
+  - condition: state
+    entity_id: input_boolean.kellerluftung_automatisch
+    state: 'on'
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id:
+        - dew_point_difference_safe
+        - run_timeframe_start
+        - fan_paused_finished
+        - automate_fan_on
+      - condition: state
+        entity_id: binary_sensor.muhlenkeller_dew_point_difference
+        state: 'off'
+      - condition: state
+        entity_id: binary_sensor.kellerluftungszeitraum
+        state: 'on'
+      sequence:
+      - data: {}
+        target:
+          entity_id:
+          - fan.kellerlueftung
+        action: fan.turn_on
+      - data:
+          duration: '{{states(''input_number.kellerlufter_laufzeit'') | int * 60}}'
+        target:
+          entity_id: timer.kellerluefter_lauft
+        action: timer.start
+    - conditions:
+      - condition: trigger
+        id: fan_running_finished
+      sequence:
+      - data: {}
+        action: fan.turn_off
+        target:
+          entity_id: fan.kellerlueftung
+      - data:
+          duration: '{{states(''input_number.kellerlufter_pausenzeit'') | int * 60}}'
+        target:
+          entity_id: timer.kellerluftung_pausiert
+        action: timer.start
+    - conditions:
+      - condition: trigger
+        id:
+        - run_timeframe_end
+        - dew_point_difference_unsafe
+      sequence:
+      - data: {}
+        action: fan.turn_off
+        target:
+          entity_id: fan.kellerlueftung
+      - data: {}
+        target:
+          entity_id:
+          - timer.subfloor_centre_fan_running
+          - timer.subfloor_centre_fan_paused
+        action: timer.cancel
+    - conditions:
+      - condition: trigger
+        id: automate_fan_off
+      sequence:
+      - data: {}
+        target:
+          entity_id:
+          - timer.kellerluefter_lauft
+          - timer.kellerluftung_pausiert
+        action: timer.cancel
+  mode: queued

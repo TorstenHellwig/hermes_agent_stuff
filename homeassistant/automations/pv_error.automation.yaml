@@ -1,0 +1,24 @@
+# UI-Automation aus Home Assistant 2026.12 (Export 2026-12-12).
+# Webhook-IDs durch Platzhalter ersetzt — nach Restore neuen Hook anlegen
+# (HA -> Einstellungen -> Systeme -> Webhooks) und auf dem Pi
+# /home/pi/heartbeat.sh aktualisieren.
+config:
+  id: '1793626692325'
+  alias: PV Error
+  description: PV Error
+  triggers:
+  - trigger: state
+    entity_id:
+    - sensor.saj_pv_inverter_error_message
+    - sensor.saj_battery_rechts_inverter_error_message
+    from:
+    - no_error
+  conditions:
+  - condition: template
+    value_template: '{{ trigger.to_state.state != ''unavailable'' }}'
+  actions:
+  - action: telegram_bot.send_message
+    metadata: {}
+    data:
+      message: '{{ trigger.to_state.name }}: {{ trigger.to_state.state }}'
+  mode: single

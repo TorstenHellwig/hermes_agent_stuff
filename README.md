@@ -12,6 +12,7 @@ oder auf einem Gerät allein verloren geht.
 | Verzeichnis | Inhalt |
 |---|---|
 | `unterstand/` | Kamera-Pi `unterstand.home` (RPi Zero 2 W, mediamtx): Watchdog-Petter, Heartbeat, Update-Prozeduren |
+| `homeassistant/` | Sicherheitskopien der HA-Konfiguration: UI-Automationen (Export) und YAML-Pakete |
 
 Zukünftige Lösungen: ein Verzeichnis pro Host/Funktionsbereich, pro Lösung ein
 Unterordner mit `<name>.service`, Config-Datei, README (Warum + Design + Test)

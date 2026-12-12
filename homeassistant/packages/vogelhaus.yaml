@@ -1,0 +1,59 @@
+# packages/vogelhaus.yaml
+# ACHTUNG: Stand dieser Kopie = Hermes-Arbeitsfassung vom 2026-12-11 22:33.
+# Auf dem HA-Host lief danach noch die json_schema-Korrektur auf.
+# Vor erneutem Deploy: mit config/packages/vogelhaus.yaml auf dem HA-Host
+# abgleichen (die live laufende Version ist massgeblich).
+# --- Original-Kopf ---
+# packages/vogelhaus.yaml
+# KI-Tiererkennung im Vogelhaus (camera.camera1), alle 10 Minuten.
+# Kette: Kamera-Snapshot -> ai_task.vogelhaus (Ollama-Integration -> MLX 27B auf dem Mac Studio) -> Sensor.
+# Voraussetzung: Ollama-Integration (http://192.168.1.227:6666) mit AI-Task "Vogelhaus" (ai_task.vogelhaus).
+template:
+  - triggers:
+      - trigger: homeassistant
+        event: start
+      - trigger: time_pattern
+        minutes: "/10"
+    actions:
+      - alias: "Vogelhaus-Kamera mit 27B-Modell auswerten"
+        action: ai_task.generate_data
+        data:
+          entity_id: ai_task.vogelhaus
+          task_name: "Vogelhaus-Erkennung"
+          instructions: >
+            Das ist das Innere eines Vogelhauses, aufgenommen mit
+            IR-Nachtsicht (schwarz-weiss, ggf. koernig). Ist ein Tier
+            sichtbar? Unterscheide sorgfaeltig: Voegel (Federkleid,
+            Schnabel, sitzt haeufig reglos auf Nestmaterial) versus
+            Nager (Fell, langer Schwanz, z.B. Schlafer oder Maeuse).
+            Auch "nichts sichtbar" ist moeglich.
+          structure:
+            animal_present:
+              selector:
+                boolean:
+            bird:
+              selector:
+                boolean:
+            animal_type:
+              selector:
+                text:
+            description:
+              selector:
+                text:
+          attachments:
+            media_content_id: media-source://camera/camera.camera1
+            media_content_type: image/jpeg
+        response_variable: result
+    binary_sensor:
+      - name: "Vogelhaus Vogel"
+        unique_id: vogelhaus_vogel
+        device_class: occupancy
+        state: >-
+          {{ result.data.bird if result and result.data else none }}
+        attributes:
+          tier_da: >-
+            {{ result.data.animal_present if result and result.data else none }}
+          tier_typ: >-
+            {{ result.data.animal_type if result and result.data else none }}
+          beschreibung: >-
+            {{ result.data.description if result and result.data else none }}

@@ -1,0 +1,28 @@
+# UI-Automation aus Home Assistant 2026.12 (Export 2026-12-12).
+# Webhook-IDs durch Platzhalter ersetzt — nach Restore neuen Hook anlegen
+# (HA -> Einstellungen -> Systeme -> Webhooks) und auf dem Pi
+# /home/pi/heartbeat.sh aktualisieren.
+config:
+  id: '1796845355698'
+  alias: PV Inverter Error
+  description: Meldet SAJ-Wechselrichter-Fehler per Telegram; prüft auch nach Neustarts (Startup-Race gefixt 2026-12-11).
+  triggers:
+  - platform: state
+    entity_id:
+    - sensor.saj_pv_inverter_error_message
+    from:
+    - unknown
+    - unavailable
+    - ''
+  - platform: homeassistant
+    event: start
+  conditions:
+  - condition: template
+    value_template: '{{ states(''sensor.saj_pv_inverter_error_message'') not in [''unknown'', ''unavailable'', '''']
+      }}'
+  actions:
+  - action: telegram_bot.send_message
+    data:
+      message: '{{ states(''sensor.saj_pv_inverter_error_message'') }}'
+      title: PV Inverter
+  mode: single
