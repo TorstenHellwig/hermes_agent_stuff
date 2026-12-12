@@ -61,3 +61,33 @@ von dewpoint.yaml) sind API-seitig unsichtbar — bei Bedarf in
 *Hinweis dewpoint.yaml: die Datei endet mit leerem `automation:`-Schlüssel —
 die Taupunktautomation liegt inzwischen in der UI; der leere Schlüssel ist
 harmlos, kann beim nächsten Audit-Schnitt raus.*
+
+---
+
+# Re-Audit nach Aufräumen (12.12.2026, abends)
+
+Erneut vollscaniert: 123 Automationen (4 wurden entfernt), 4 Skripte, Better
+Thermostat, alle geladenen Config-Entries. BT ist komplett sauber; die
+Raum-Teilung Küche/Wohnzimmer auf `sensor.eg_muhlenzimmer_temp_*` ist laut
+Torsten **beabsichtigt** (offener Grundriss).
+
+Kategorie A ist vollständig behoben (Taupunktlüftung nutzt jetzt
+`timer.kellerluefter_lauft`/`timer.kellerluftung_pausiert`, Verifikations-Stichprobe
+bestanden). Verbleibende Fundstellen:
+
+| Automation | Tote Referenz | Befund / Vorschlag |
+|---|---|---|
+| automation.tor_zu (lief 12.12. 12:49) | switch.hoftor_controller_tor_zu | `switch.tor_auf` wurde auf `switch.tor_auf_shelly_switch_0` umgestellt — für `tor_zu` fehlt derselbe Tausch auf **`switch.tor_zu_shelly_switch_0`** (existiert) |
+| automation.lufter_bad_eg_aus (lief 12.12. 17:55) | sensor.temp_ug_bad_humidity | Restexemplar: die anderen Referenzen zeigen schon auf `sensor.eg_bad_temp_humidity` — toter Rest kann raus/ersetzt werden |
+| automation.lufter_ug_bad_ein (zuletzt 29.11.) | sensor.temp_ug_schlafzimmer_humidity | UG-Sensor existiert nicht mehr und hat keinen Nachfolger — Ziel erst klären (oder Bedingung entfernen) |
+| automation.tts_benachrichtigung (state: off) | notify.mobile_app_eg_muehlenzimmer_panel | Service existiert nicht mehr; falls die Automation reaktiviert werden soll, Ziel auf einen vorhandenen notify-Dienst setzen (z. B. `notify.mobile_app_panel_og`) |
+
+**Keine Defekte** (nur Scan-Artefakte, nichts zu tun):
+
+- `notify.mobile_app_` in `low_battery_notifications_actions` = dynamisches
+  Template `notify.mobile_app_{{ device_attr(...) | slugify }}`, funktioniert.
+- Umlaut-Entity-Namen im MQTT-Entry: Discovery-Payloads mit den
+  Ursprungsnamen der umbenannten Fenstersensoren — nur Altlast im Klartext,
+  keine aktive Referenz.
+- `datetime.time` (kia_uvo) und `sensor.dht` (ESPHome-Komponentenname im
+  ESPHome-Device-Builder-Diagnostic) sind Integrations-Rauschen.
