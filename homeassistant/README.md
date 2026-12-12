@@ -9,8 +9,8 @@ Exportiert am 2026-12-12 von Hermes gegen HA 2026.12.2 (nur lesend, WS-API).
 | Pfad | Was | Herkunft |
 |---|---|---|
 | `automations/*.automation.yaml` | 6 UI-Automationen (Export über `automation/config`) | vollständig, Secrets maskiert |
-| `packages/vogelhaus.yaml` | KI-Tiererkennung Vogelhaus (Template + ai_task) | ⚠️ Hermes-Kopie 12.11 — mit HA-Host abgleichen |
-| `packages/dewpoint.yaml` | **fehlt noch** — nur auf dem HA-Host (`config/packages/`), über API nicht auslesbar | nachreichen |
+| `packages/vogelhaus.yaml` | KI-Tiererkennung Vogelhaus (Template + ai_task), 15-min-Takt | Live-Kopie vom HA-Host, 12.12 |
+| `packages/dewpoint.yaml` | Taupunkt-Sensor + Kellerlüftung + Laufzeit-Statistik Mühlenkeller | Live-Kopie vom HA-Host, 12.12 |
 
 Abgedeckte Automationen: `unterstand_herzschlag`, `pv_inverter_error`,
 `pv_error`, `vogelhaus_besuch`, `heizung_vogelhaus_aus`,
@@ -33,6 +33,6 @@ oder als Paketdatei unter `config/packages/` ablegen (dann KEIN
 
 Export-Skript: Hermes kann die Automationen jederzeit neu ziehen
 (WS `automation/config` pro `entity_id`, HASS_TOKEN aus Profil-`.env`).
-YAML-Pakete (`dewpoint.yaml`, Live-`vogelhaus.yaml`) müssen vom HA-Host
-kopiert werden — dafür gibt es bewusst keinen SSH-Zugang; bitte manuell
-hereinlegen, wenn sich dort etwas geändert hat.
+YAML-Pakete sind über die API nicht auslesbar; Torsten legt die Live-Dateien
+nach Änderungen in `~/Nextcloud/Documents/Dev/hermes_exchange/` ab — von dort
+werden sie byte-identisch hierher übernommen.

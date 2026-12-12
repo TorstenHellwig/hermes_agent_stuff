@@ -1,0 +1,58 @@
+## https://neon.ninja/2022/07/subfloor-ventilation-made-easy/
+#fan:
+#  - platform: template
+#    fans:
+#      kellerlueftung:
+#        friendly_name: "Kellerlüftung"
+#        value_template: "{{ states('switch.kellerluftung_alle') }}"
+#        turn_on:
+#          service: switch.turn_on
+#          target:
+#            entity_id: switch.kellerluftung_alle
+#        turn_off:
+#          service: switch.turn_off
+#          target:
+#            entity_id: switch.kellerluftung_alle
+#        availability_template:  "{{ not is_state('kellerluftung_alle', 'unavailable')  }}"
+
+template:
+  - binary_sensor:
+      # Sensor is "on" = "unsafe" means the temperature difference is too small.
+      - name: "Mühlenkeller Dew Point Difference"
+        unique_id: basement_dew_point_difference
+        state: "{{ ((states('sensor.thermal_keller_taupunkt') | float(0.0) - states('sensor.thermal_aussen_taupunkt') | float(0.0)) < 3.0 or (states('sensor.temperatur_aussen_temperature') | float(0.0) < 4.0)) }}"
+        device_class: safety
+        delay_on:
+          minutes: 10
+        delay_off:
+          minutes: 10
+        availability: "{{ not is_state('sensor.thermal_keller_taupunkt', 'unavailable') and not is_state('sensor.thermal_keller_taupunkt', 'unknown') and not is_state('sensor.thermal_aussen_taupunkt', 'unavailable') and not is_state('sensor.thermal_aussen_taupunkt', 'unknown') }}"
+  - fan:
+      - turn_on:
+        - target:
+            entity_id:
+            - switch.kellerluftung_alle
+          action: switch.turn_on
+        turn_off:
+        - target:
+            entity_id:
+            - switch.kellerluftung_alle
+          action: switch.turn_off
+        default_entity_id: fan.kellerlueftung
+        availability: '{{ not is_state(''kellerluftung_alle'', ''unavailable'')  }}'
+        name: Kellerlüftung
+        state: '{{ states(''switch.kellerluftung_alle'') }}'
+
+
+sensor:
+  - platform: history_stats
+    name: "Kellerlüftung Laufzeit Heute"
+    entity_id: fan.kellerlueftung
+    state: 'on'
+    type: time
+    start: '{{ now().replace(hour=0).replace(minute=0).replace(second=0) }}'
+    end: '{{ now() }}'
+
+
+
+automation:

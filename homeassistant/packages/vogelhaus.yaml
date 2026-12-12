@@ -1,10 +1,4 @@
 # packages/vogelhaus.yaml
-# ACHTUNG: Stand dieser Kopie = Hermes-Arbeitsfassung vom 2026-12-11 22:33.
-# Auf dem HA-Host lief danach noch die json_schema-Korrektur auf.
-# Vor erneutem Deploy: mit config/packages/vogelhaus.yaml auf dem HA-Host
-# abgleichen (die live laufende Version ist massgeblich).
-# --- Original-Kopf ---
-# packages/vogelhaus.yaml
 # KI-Tiererkennung im Vogelhaus (camera.camera1), alle 10 Minuten.
 # Kette: Kamera-Snapshot -> ai_task.vogelhaus (Ollama-Integration -> MLX 27B auf dem Mac Studio) -> Sensor.
 # Voraussetzung: Ollama-Integration (http://192.168.1.227:6666) mit AI-Task "Vogelhaus" (ai_task.vogelhaus).
@@ -13,7 +7,7 @@ template:
       - trigger: homeassistant
         event: start
       - trigger: time_pattern
-        minutes: "/10"
+        minutes: "/15"
     actions:
       - alias: "Vogelhaus-Kamera mit 27B-Modell auswerten"
         action: ai_task.generate_data
