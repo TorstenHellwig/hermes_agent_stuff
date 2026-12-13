@@ -1,4 +1,4 @@
-qqqqqq# Hermes Agent (home-assistant-Profil) auf speicher.home (OMV, Docker)
+# Hermes Agent (home-assistant-Profil) auf speicher.home (OMV, Docker)
 # Offizielles Image: nousresearch/hermes-agent (amd64/arm64, s6-supervisierter Gateway)
 # Doku: https://hermes-agent.nousresearch.com/docs/user-guide/docker
 #
@@ -24,6 +24,11 @@ services:
       API_SERVER_ENABLED: "true"
       API_SERVER_HOST: 0.0.0.0
       API_SERVER_KEY: "${API_SERVER_KEY}"
+      # Dateien vom Container landen mit deinem NAS-User auf dem RAID.
+      # NICHT `user:` verwenden — vom Image nicht unterstützt. Das Image
+      # remappt seinen internen hermes-User beim Start und chownt /opt/data.
+      HERMES_UID: "1000"   # prüfen: id -u th13 auf dem NAS
+      HERMES_GID: "100"    # prüfen: id -g th13 auf dem NAS
     volumes:
       # alles Hermes-Datenmaterial (Profiles, Sessions, Memory, Tokens):
       - /srv/dev-disk-by-uuid-4c235fe7-254a-4898-883e-4f278c8c261c/360performance/docker_images/hermes/hermes-data:/opt/data
@@ -33,9 +38,11 @@ services:
       - /srv/dev-disk-by-uuid-4c235fe7-254a-4898-883e-4f278c8c261c/360performance/docker_images/hermes/hermes-data/work:/root/Dev
       # Austauschordner (Nachfolger von ~/Nextcloud/Documents/Dev/hermes_exchange):
       - /srv/dev-disk-by-uuid-4c235fe7-254a-4898-883e-4f278c8c261c/Torsten/hermes_exchange:/root/hermes_exchange
-    # mDNS-Namen (.local) funktionieren im Container NICHT -> statische Auflösung:
+    # mDNS-Namen (.local) funktionieren im Container NICHT -> statische Auflösung.
+    # Wichtig: das Profil verdrahtet homeassistant.local (MCP-URL) — beide Namen mappen!
     extra_hosts:
       - "homeassistant.home:192.168.1.200"
+      - "homeassistant.local:192.168.1.200"
       - "macstudio.home:192.168.1.227"
       - "unterstand.home:192.168.5.30"
     healthcheck:
