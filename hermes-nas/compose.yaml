@@ -1,0 +1,51 @@
+# Hermes Agent (home-assistant-Profil) auf speicher.home (OMV, Docker)
+# Offizielles Image: nousresearch/hermes-agent (amd64/arm64, s6-supervisierter Gateway)
+# Doku: https://hermes-agent.nousresearch.com/docs/user-guide/docker
+#
+# Ablage auf dem NAS:  /srv/<pool>/docker/hermes/
+#   compose.yaml  .env  hermes-data/  ssh/  work/  exchange/
+# Secrets liegen ausschliesslich in hermes-data/profiles/home-assistant/.env
+# (wandert beim Melden vom PC mit) — hier in der .env stehen nur Bootstrap-Werte.
+
+services:
+  hermes:
+    image: nousresearch/hermes-agent:stable
+    # nach dem ersten Pull für exakten Pin ersetzen:
+    # image: nousresearch/hermes-agent@sha256:<digest-aus-docker-image-inspect>
+    container_name: hermes-ha
+    restart: unless-stopped
+    command: gateway run
+    environment:
+      TZ: Europe/Berlin
+      # Das Profil bleibt Profil — HERMES_HOME zeigt direkt hinein.
+      HERMES_HOME: /opt/data/profiles/home-assistant
+      # health-Endpoint auf :8642 für Monitoring (nur Container-Netz,
+      # es wird KEIN Port publiziert):
+      API_SERVER_ENABLED: "true"
+      API_SERVER_HOST: 0.0.0.0
+      API_SERVER_KEY: "${API_SERVER_KEY:?bit_in_dotenv_ablegen}"
+    volumes:
+      # alles Hermes-Datenmaterial (Profiles, Sessions, Memory, Tokens):
+      - ./hermes-data:/opt/data
+      # Git-Treiber für smarthome-ops + SSH zum Pi:
+      - ./ssh:/root/.ssh
+      # Betriebs-Arbeitsverzeichnis (smarthome-ops-Clone):
+      - ./work:/root/Dev
+      # Austauschordner (Nachfolger von ~/Nextcloud/Documents/Dev/hermes_exchange):
+      - ./exchange:/root/hermes_exchange
+    # mDNS-Namen (.local) funktionieren im Container NICHT -> statische Auflösung:
+    extra_hosts:
+      - "homeassistant.local:192.168.1.200"
+      - "macstudio.home:192.168.1.227"
+      - "unterstand.home:192.168.5.30"
+    healthcheck:
+      # python ist im Image garantiert, curl nicht sicher -> python-Probe
+      test: ["CMD-SHELL", "python -c \"import urllib.request as u; u.urlopen('http://127.0.0.1:8642/health', timeout=5)\" || exit 1"]
+      interval: 60s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    mem_limit: 1500m
+    cpus: 1.5
+    # Kein ports: - der Agent erreicht alles per ausgehendem Verbindungsaufbau.
+    # (Nur falls je von Hand benötigt: # - "9120:9120" für Webapp, nie veröffentlichen!)

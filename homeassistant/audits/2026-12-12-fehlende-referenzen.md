@@ -111,5 +111,7 @@ toten Sensor-/Schalter-Referenzen aus Automationen und Skripten raus.
 
 Offene Entscheidung (kein Fehler): `automation.tts_benachrichtigung`
 (deaktiviert) zeigt weiter auf `notify.mobile_app_eg_muehlenzimmer_panel` —
-reaktivieren mit neuem Ziel (z. B. `notify.mobile_app_panel_og`) oder
-löschen/laden.
+Versuch, Sprachausgabe auf die NSPanels zu bauen; **bewusst für später
+zurückgestellt** (Stand 12.12.2026). Beim Wieder-Aufgreifen: notify-Ziel auf
+ein vorhandenes Panel (`notify.mobile_app_panel_og`) setzen bzw. TTS direkt
+über die Panel-Media-Player spielen.

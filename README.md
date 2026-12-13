@@ -13,6 +13,7 @@ oder auf einem Gerät allein verloren geht.
 |---|---|
 | `unterstand/` | Kamera-Pi `unterstand.home` (RPi Zero 2 W, mediamtx): Watchdog-Petter, Heartbeat, Update-Prozeduren |
 | `homeassistant/` | Sicherheitskopien der HA-Konfiguration: UI-Automationen (Export) und YAML-Pakete |
+| `hermes-nas/` | Hermes-Agent (home-assistant-Profil) als Docker-Gateway auf `speicher.home`: compose-Datei, Migrations-Runbook, Update-/Rollback-Pfad |
 
 Zukünftige Lösungen: ein Verzeichnis pro Host/Funktionsbereich, pro Lösung ein
 Unterordner mit `<name>.service`, Config-Datei, README (Warum + Design + Test)
