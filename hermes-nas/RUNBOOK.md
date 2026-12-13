@@ -14,10 +14,10 @@ Data-Volume `/opt/data`, Gateway s6-supervisiert, kein publizierter Port.
 /srv/<pool>/docker/hermes/
 ├── compose.yaml          # aus diesem Repo (hermes-nas/)
 ├── .env                  # API_SERVER_KEY (chmod 600, nicht ins Repo)
-├── hermes-data/          # → /opt/data  (enthält profiles/home-assistant/)
-│   └── profiles/home-assistant/
+├── hermes-data/          # → /opt/data  (IST das home-assistant-Profil, flach)
+│   ├── .env config.yaml SOUL.md ...
+│   └── work/             # → /root/Dev (smarthome-ops-Clone)
 ├── ssh/                  # → /root/.ssh (Deploy-Key + Pi-Key + known_hosts)
-├── work/                 # → /root/Dev  (smarthome-ops-Clone)
 └── exchange/             # → /root/hermes_exchange (Dateiaustausch)
 ```
 
@@ -54,7 +54,11 @@ Auf dem NAS:
 
 ```bash
 cd /srv/<pool>/docker/hermes
-tar xzf /tmp/hh-profile.tar.gz -C hermes-data/profiles/
+# Flach entpacken (--strip-components=1): /opt/data IST das Profil.
+# Ein Profil unter profiles/ bekommt in aktuellen Hermes-Versionen keinen
+# eigenen Gateway mehr; Notnagel wäre gateway.standalone: true im Profil —
+# nur ein Übergangs-Shim, nicht für Dauerbetrieb.
+tar xzf /tmp/hh-profile.tar.gz --strip-components=1 -C hermes-data/
 docker compose up -d
 docker compose logs -f hermes     # Gateway-Start abwarten (~30-90 s)
 docker compose ps                 # STATUS (healthy) anstreben

@@ -4,8 +4,8 @@
 #
 # Ablage auf dem NAS:  /srv/<pool>/docker/hermes/
 #   compose.yaml  .env  hermes-data/  ssh/  work/  exchange/
-# Secrets liegen ausschliesslich in hermes-data/profiles/home-assistant/.env
-# (wandert beim Melden vom PC mit) — hier in der .env stehen nur Bootstrap-Werte.
+# Secrets liegen ausschliesslich in hermes-data/.env (wandert vom PC mit) —
+# hier in der .env stehen nur Bootstrap-Werte.
 
 services:
   hermes:
@@ -17,8 +17,10 @@ services:
     command: gateway run
     environment:
       TZ: Europe/Berlin
-      # Das Profil bleibt Profil — HERMES_HOME zeigt direkt hinein.
-      HERMES_HOME: /opt/data/profiles/home-assistant
+      # Einzel-Home: /opt/data IST das Profil (flach entpackt). Ein Profil
+      # unter profiles/ bekommt in aktuellen Hermes-Versionen KEINEN eigenen
+      # Gateway mehr ("exactly one gateway per host").
+      HERMES_HOME: /opt/data
       # health-Endpoint auf :8642 für Monitoring (nur Container-Netz,
       # es wird KEIN Port publiziert):
       API_SERVER_ENABLED: "true"
