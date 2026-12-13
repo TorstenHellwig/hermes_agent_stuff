@@ -21,10 +21,11 @@ services:
       # unter profiles/ bekommt in aktuellen Hermes-Versionen KEINEN eigenen
       # Gateway mehr ("exactly one gateway per host").
       HERMES_HOME: /opt/data
-      # health-Endpoint auf :8642 für Monitoring (nur Container-Netz,
-      # es wird KEIN Port publiziert):
+      # health-Endpoint auf :8642 für Monitoring (nur Container-intern,
+      # es wird KEIN Port publiziert). Host absichtlich loopback: der
+      # Healthcheck läuft im Container; ein 0.0.0.0-Bind würde bei
+      # terminal.backend=local Aufträge ungesandboxed annehmen.
       API_SERVER_ENABLED: "true"
-      API_SERVER_HOST: 0.0.0.0
       API_SERVER_KEY: "${API_SERVER_KEY}"
       # Dateien vom Container landen mit deinem NAS-User auf dem RAID.
       # NICHT `user:` verwenden — vom Image nicht unterstützt. Das Image
