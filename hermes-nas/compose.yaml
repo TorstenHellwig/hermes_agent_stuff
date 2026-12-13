@@ -1,4 +1,4 @@
-# Hermes Agent (home-assistant-Profil) auf speicher.home (OMV, Docker)
+qqqqqq# Hermes Agent (home-assistant-Profil) auf speicher.home (OMV, Docker)
 # Offizielles Image: nousresearch/hermes-agent (amd64/arm64, s6-supervisierter Gateway)
 # Doku: https://hermes-agent.nousresearch.com/docs/user-guide/docker
 #
@@ -23,19 +23,19 @@ services:
       # es wird KEIN Port publiziert):
       API_SERVER_ENABLED: "true"
       API_SERVER_HOST: 0.0.0.0
-      API_SERVER_KEY: "${API_SERVER_KEY:?bit_in_dotenv_ablegen}"
+      API_SERVER_KEY: "${API_SERVER_KEY}"
     volumes:
       # alles Hermes-Datenmaterial (Profiles, Sessions, Memory, Tokens):
-      - ./hermes-data:/opt/data
+      - /srv/dev-disk-by-uuid-4c235fe7-254a-4898-883e-4f278c8c261c/360performance/docker_images/hermes/hermes-data:/opt/data
       # Git-Treiber für smarthome-ops + SSH zum Pi:
-      - ./ssh:/root/.ssh
+      - /srv/dev-disk-by-uuid-4c235fe7-254a-4898-883e-4f278c8c261c/360performance/docker_images/hermes/.ssh:/root/.ssh
       # Betriebs-Arbeitsverzeichnis (smarthome-ops-Clone):
-      - ./work:/root/Dev
+      - /srv/dev-disk-by-uuid-4c235fe7-254a-4898-883e-4f278c8c261c/360performance/docker_images/hermes/hermes-data/work:/root/Dev
       # Austauschordner (Nachfolger von ~/Nextcloud/Documents/Dev/hermes_exchange):
-      - ./exchange:/root/hermes_exchange
+      - /srv/dev-disk-by-uuid-4c235fe7-254a-4898-883e-4f278c8c261c/Torsten/hermes_exchange:/root/hermes_exchange
     # mDNS-Namen (.local) funktionieren im Container NICHT -> statische Auflösung:
     extra_hosts:
-      - "homeassistant.local:192.168.1.200"
+      - "homeassistant.home:192.168.1.200"
       - "macstudio.home:192.168.1.227"
       - "unterstand.home:192.168.5.30"
     healthcheck:
